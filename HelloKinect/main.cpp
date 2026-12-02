@@ -90,9 +90,12 @@ std::vector<std::string> LoadDesiredOrder(const std::string& filename) {
             firstLine = false;
             continue;
         }
-        printf("Parsing room file current line: ");
-        printf(line.c_str());
-        printf("\n");
+        // version 2 calibration files carry "# key: value" comment lines (version, origin tracker, a note typed by the operator...).
+        // They are not cameras: without this, "# version: 2" (12 characters) passed the serial check below and shifted every camera's index.
+        size_t firstChar = line.find_first_not_of(" \t");
+        if (firstChar != std::string::npos && line[firstChar] == '#') continue;
+
+        printf("Parsing room file current line: %s\n", line.c_str());
 
         // first CSV field (data is clean; first value is the serial)
         std::string firstField;
